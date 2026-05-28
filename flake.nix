@@ -25,7 +25,7 @@
             pname = "biopsy";
             version = "0.1.0";
             src = ./.;
-            cargoLock.lockFile = ./Cargo.lock;
+            cargoHash = "sha256-xyG2DqIJ/CTWfzfArkVxGESAQ8SlQPRJlRFyUtQHD5M=";
           };
         };
 
