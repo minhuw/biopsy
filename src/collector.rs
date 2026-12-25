@@ -7,7 +7,8 @@ pub struct CollectionResult {
     pub proc_data: FileMap,
     pub sys_data: FileMap,
     pub skipped_files: Vec<String>,
-    pub failed_files: Vec<String>,
+    /// Number of files that could not be read; their error is stored as the file's content.
+    pub failed_files: usize,
 }
 
 impl CollectionResult {

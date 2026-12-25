@@ -30,7 +30,7 @@ fn bench_end_to_end(c: &mut Criterion) {
                 let total_files = proc_files + sys_files;
                 let total_size = result.total_size();
                 let skipped = result.skipped_files.len();
-                let failed = result.failed_files.len();
+                let failed = result.failed_files;
 
                 println!("  Collected:");
                 println!("    /proc files:      {:>6}", proc_files);

@@ -18,7 +18,7 @@ async fn test_collector_basic() {
 
     // Should have at least some data or failures recorded
     let total_files = result.proc_data.len() + result.sys_data.len();
-    let total_recorded = total_files + result.failed_files.len() + result.skipped_files.len();
+    let total_recorded = total_files + result.failed_files + result.skipped_files.len();
 
     assert!(
         total_recorded > 0,

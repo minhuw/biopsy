@@ -38,14 +38,13 @@ async fn execute_dump(output_dir: PathBuf, fix_owner: bool, start: Instant) -> R
     stats.sys_files = result.sys_data.len();
     stats.total_size_bytes = result.total_size();
     stats.skipped_files = result.skipped_files.len();
-    stats.failed_files = result.failed_files.len();
+    stats.failed_files = result.failed_files;
 
     // Compress and write files
     let compression_start = Instant::now();
 
     let proc_path = output_dir.join("proc_dump.json.zst");
     let sys_path = output_dir.join("sys_dump.json.zst");
-    let failed_path = output_dir.join("failed_files.txt");
     let skipped_path = output_dir.join("skipped_files.txt");
 
     // Spawn compression tasks
@@ -61,12 +60,6 @@ async fn execute_dump(output_dir: PathBuf, fix_owner: bool, start: Instant) -> R
         task::spawn_blocking(move || write_compressed(&data, &path))
     };
 
-    let failed_task = {
-        let lines = result.failed_files;
-        let path = failed_path.clone();
-        task::spawn_blocking(move || write_text_file(&lines, &path))
-    };
-
     let skipped_task = {
         let lines = result.skipped_files;
         let path = skipped_path.clone();
@@ -78,7 +71,6 @@ async fn execute_dump(output_dir: PathBuf, fix_owner: bool, start: Instant) -> R
         .await
         .context("Proc compression task panicked")??;
     sys_task.await.context("Sys compression task panicked")??;
-    failed_task.await.context("Failed files task panicked")??;
     skipped_task
         .await
         .context("Skipped files task panicked")??;
@@ -237,17 +229,13 @@ pub async fn collect_files_concurrent() -> Result<collector::CollectionResult> {
                 error,
                 is_proc,
             } => {
-                let error_content = format!("[error: {error}]");
+                let error_content = format!("[error: {error}]").into_bytes();
                 if is_proc {
-                    result
-                        .proc_data
-                        .insert(path.clone(), error_content.into_bytes());
+                    result.proc_data.insert(path, error_content);
                 } else {
-                    result
-                        .sys_data
-                        .insert(path.clone(), error_content.into_bytes());
+                    result.sys_data.insert(path, error_content);
                 }
-                result.failed_files.push(format!("{path}: {error}"));
+                result.failed_files += 1;
             }
         }
     }
